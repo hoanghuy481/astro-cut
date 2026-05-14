@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm run lint:*)",
+      "Bash(pnpm run lint:web *)",
+      "Bash(pnpm run dev:web *)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm exec biome *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm install *)",
+      "Bash(cd /Users/macos/Documents/Code/my-pj/cutia && pnpm *)",
+      "Bash(lsof -i:4100 *)",
+      "Bash(xargs kill *)",
+      "Bash(sleep *)",
+      "Bash(mkdir *)",
+      "Bash(sed *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(ls *)"
+    ]
+  }
+}
