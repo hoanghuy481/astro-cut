@@ -138,8 +138,8 @@ export class InsertElementCommand extends Command {
 			...element,
 			id: this.elementId,
 			startTime: element.startTime,
-			trimStart: element.trimStart ?? 0,
-			trimEnd: element.trimEnd ?? 0,
+			trimStart: "trimStart" in element ? (element.trimStart ?? 0) : 0,
+			trimEnd: "trimEnd" in element ? (element.trimEnd ?? 0) : 0,
 			duration: element.duration ?? TIMELINE_CONSTANTS.DEFAULT_ELEMENT_DURATION,
 		} as TimelineElement;
 	}

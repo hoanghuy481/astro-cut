@@ -413,6 +413,14 @@ function ElementContent({
 		);
 	}
 
+	if (element.type === "filter") {
+		return (
+			<div className="flex size-full items-center justify-start pl-2">
+				<span className="truncate text-xs text-white">{element.name}</span>
+			</div>
+		);
+	}
+
 	if (element.type === "sticker") {
 		return (
 			<div className="flex size-full items-center gap-2 pl-2">

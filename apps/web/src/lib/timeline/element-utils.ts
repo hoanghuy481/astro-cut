@@ -5,6 +5,7 @@ import type {
 	CreateVideoElement,
 	CreateImageElement,
 	CreateStickerElement,
+	CreateFilterElement,
 	CreateUploadAudioElement,
 	CreateLibraryAudioElement,
 	TextElement,
@@ -14,6 +15,7 @@ import type {
 	VideoElement,
 	ImageElement,
 	StickerElement,
+	FilterElement,
 	UploadAudioElement,
 } from "@/types/timeline";
 
@@ -26,7 +28,13 @@ export function canElementHaveAudio(
 export function canElementBeHidden(
 	element: TimelineElement,
 ): element is VideoElement | ImageElement | TextElement | StickerElement {
-	return element.type !== "audio";
+	return element.type !== "audio" && element.type !== "filter";
+}
+
+export function isFilterElement(
+	element: TimelineElement,
+): element is FilterElement {
+	return element.type === "filter";
 }
 
 export function hasMediaId(
@@ -280,6 +288,29 @@ export function buildLibraryAudioElement({
 		element.buffer = buffer;
 	}
 	return element;
+}
+
+export function buildFilterElement({
+	filterId,
+	name,
+	duration,
+	startTime,
+	intensity,
+}: {
+	filterId: string;
+	name: string;
+	duration: number;
+	startTime: number;
+	intensity: number;
+}): CreateFilterElement {
+	return {
+		type: "filter",
+		filterId,
+		name,
+		duration,
+		startTime,
+		intensity,
+	};
 }
 
 export function getElementsAtTime({

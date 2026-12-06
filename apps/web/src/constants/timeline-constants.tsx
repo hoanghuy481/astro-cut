@@ -3,6 +3,7 @@ import type { TrackType } from "@/types/timeline";
 import {
 	Happy01Icon,
 	MusicNote03Icon,
+	SlidersHorizontalIcon,
 	TextIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -21,6 +22,9 @@ export const TRACK_COLORS: Record<TrackType, { background: string }> = {
 	sticker: {
 		background: "bg-amber-500",
 	},
+	filter: {
+		background: "bg-purple-600",
+	},
 } as const;
 
 export const TRACK_HEIGHTS: Record<TrackType, number> = {
@@ -28,6 +32,7 @@ export const TRACK_HEIGHTS: Record<TrackType, number> = {
 	text: 25,
 	audio: 50,
 	sticker: 50,
+	filter: 30,
 } as const;
 
 export const TRACK_GAP = 4;
@@ -65,6 +70,12 @@ export const TRACK_ICONS: Record<TrackType, React.ReactNode> = {
 	sticker: (
 		<HugeiconsIcon
 			icon={Happy01Icon}
+			className="text-muted-foreground size-4 shrink-0"
+		/>
+	),
+	filter: (
+		<HugeiconsIcon
+			icon={SlidersHorizontalIcon}
 			className="text-muted-foreground size-4 shrink-0"
 		/>
 	),

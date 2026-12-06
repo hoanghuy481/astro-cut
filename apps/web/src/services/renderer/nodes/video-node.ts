@@ -1,7 +1,12 @@
 import type { CanvasRenderer } from "../canvas-renderer";
 import { VisualNode, type VisualNodeParams } from "./visual-node";
 import { videoCache } from "@/services/video-cache/service";
-import type { CameraTrackingConfig, TrackedTransform } from "@/types/timeline";
+import type {
+	CameraTrackingConfig,
+	TrackedTransform,
+	FilterElement,
+	Transform,
+} from "@/types/timeline";
 import { interpolateTrackedTransform } from "@/services/camera-tracking/interpolation";
 
 export interface VideoNodeParams extends VisualNodeParams {
@@ -10,6 +15,7 @@ export interface VideoNodeParams extends VisualNodeParams {
 	mediaId: string;
 	cameraTracking?: CameraTrackingConfig;
 	trackedTransforms?: TrackedTransform[];
+	filterClips: FilterElement[];
 }
 
 export class VideoNode extends VisualNode<VideoNodeParams> {
@@ -28,7 +34,7 @@ export class VideoNode extends VisualNode<VideoNodeParams> {
 		});
 
 		if (frame) {
-			let transformOverride = undefined;
+			let transformOverride: Transform | undefined;
 
 			if (
 				this.params.cameraTracking?.enabled &&
@@ -50,6 +56,7 @@ export class VideoNode extends VisualNode<VideoNodeParams> {
 				sourceWidth: frame.canvas.width,
 				sourceHeight: frame.canvas.height,
 				transformOverride,
+				time,
 			});
 		}
 	}

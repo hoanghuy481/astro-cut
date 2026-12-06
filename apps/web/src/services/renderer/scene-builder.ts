@@ -3,6 +3,7 @@ import type {
 	VideoElement,
 	ImageElement,
 	VideoTrack,
+	FilterElement,
 } from "@/types/timeline";
 import type { MediaAsset } from "@/types/assets";
 import { RootNode } from "./nodes/root-node";
@@ -16,8 +17,6 @@ import { TransitionNode } from "./nodes/transition-node";
 import type { BaseNode } from "./nodes/base-node";
 import type { TBackground, TCanvasSize } from "@/types/project";
 import { DEFAULT_BLUR_INTENSITY } from "@/constants/project-constants";
-import { FILTER_PRESETS } from "@/lib/filters/filter-definitions";
-import { scaleFilterIntensity } from "@/lib/filters/filter-intensity";
 import { isMainTrack } from "@/lib/timeline";
 import { isBottomAlignedSubtitleText } from "@/lib/timeline/text-utils";
 
@@ -32,26 +31,16 @@ export type BuildSceneParams = {
 function buildVisualElementNode({
 	element,
 	mediaMap,
+	filterClips,
 }: {
 	element: VideoElement | ImageElement;
 	mediaMap: Map<string, MediaAsset>;
+	filterClips: FilterElement[];
 }): BaseNode | null {
 	const mediaAsset = mediaMap.get(element.mediaId);
 	if (!mediaAsset?.file || !mediaAsset?.url) {
 		return null;
 	}
-
-	const baseFilter = element.activeFilterId
-		? FILTER_PRESETS.find((f) => f.id === element.activeFilterId)?.cssFilter
-		: undefined;
-
-	const filterCss =
-		baseFilter && element.filterIntensity !== undefined
-			? scaleFilterIntensity({
-					css: baseFilter,
-					intensity: element.filterIntensity,
-				})
-			: baseFilter;
 
 	if (mediaAsset.type === "video") {
 		const videoElement = element as VideoElement;
@@ -69,7 +58,7 @@ function buildVisualElementNode({
 			reversed: videoElement.reversed,
 			cameraTracking: element.cameraTracking,
 			trackedTransforms: element.trackedTransforms,
-			filterCss,
+			filterClips,
 		});
 	}
 
@@ -84,7 +73,7 @@ function buildVisualElementNode({
 			opacity: element.opacity,
 			cameraTracking: element.cameraTracking,
 			trackedTransforms: element.trackedTransforms,
-			filterCss,
+			filterClips,
 		});
 	}
 
@@ -116,9 +105,21 @@ export function buildScene(params: BuildSceneParams) {
 
 	const orderedTracksBottomToTop = orderedTracksTopToBottom.slice().reverse();
 
+	// Collect all filter clips from filter tracks
+	const filterClips: FilterElement[] = [];
+	for (const track of visibleTracks) {
+		if (track.type === "filter") {
+			for (const el of track.elements) {
+				filterClips.push(el as FilterElement);
+			}
+		}
+	}
+
 	const contentNodes: BaseNode[] = [];
 
 	for (const track of orderedTracksBottomToTop) {
+		if (track.type === "filter") continue;
+
 		const elements = track.elements
 			.filter((element) => !("hidden" in element && element.hidden))
 			.slice()
@@ -156,10 +157,12 @@ export function buildScene(params: BuildSceneParams) {
 						const outgoingNode = buildVisualElementNode({
 							element,
 							mediaMap,
+							filterClips,
 						});
 						const incomingNode = buildVisualElementNode({
 							element: nextElement,
 							mediaMap,
+							filterClips,
 						});
 
 						if (outgoingNode && incomingNode) {
@@ -185,7 +188,11 @@ export function buildScene(params: BuildSceneParams) {
 					}
 				}
 
-				const node = buildVisualElementNode({ element, mediaMap });
+				const node = buildVisualElementNode({
+					element,
+					mediaMap,
+					filterClips,
+				});
 				if (node) {
 					processedIds.add(element.id);
 					contentNodes.push(node);

@@ -8,7 +8,7 @@ export interface TScene {
 	updatedAt: Date;
 }
 
-export type TrackType = "video" | "text" | "audio" | "sticker";
+export type TrackType = "video" | "text" | "audio" | "sticker" | "filter";
 
 interface BaseTrack {
 	id: string;
@@ -42,7 +42,18 @@ export interface StickerTrack extends BaseTrack {
 	hidden: boolean;
 }
 
-export type TimelineTrack = VideoTrack | TextTrack | AudioTrack | StickerTrack;
+export interface FilterTrack extends BaseTrack {
+	type: "filter";
+	elements: FilterElement[];
+	hidden: boolean;
+}
+
+export type TimelineTrack =
+	| VideoTrack
+	| TextTrack
+	| AudioTrack
+	| StickerTrack
+	| FilterTrack;
 
 export interface Transform {
 	scale: number;
@@ -128,8 +139,6 @@ interface BaseTimelineElement {
 	startTime: number;
 	trimStart: number;
 	trimEnd: number;
-	activeFilterId?: string;
-	filterIntensity?: number;
 }
 
 export interface VideoElement extends BaseTimelineElement {
@@ -199,12 +208,23 @@ export interface StickerElement extends BaseTimelineElement {
 	color?: string;
 }
 
+export interface FilterElement {
+	type: "filter";
+	id: string;
+	name: string;
+	filterId: string;
+	startTime: number;
+	duration: number;
+	intensity: number;
+}
+
 export type TimelineElement =
 	| AudioElement
 	| VideoElement
 	| ImageElement
 	| TextElement
-	| StickerElement;
+	| StickerElement
+	| FilterElement;
 
 export type ElementType = TimelineElement["type"];
 
@@ -217,12 +237,14 @@ export type CreateVideoElement = Omit<VideoElement, "id">;
 export type CreateImageElement = Omit<ImageElement, "id">;
 export type CreateTextElement = Omit<TextElement, "id">;
 export type CreateStickerElement = Omit<StickerElement, "id">;
+export type CreateFilterElement = Omit<FilterElement, "id">;
 export type CreateTimelineElement =
 	| CreateAudioElement
 	| CreateVideoElement
 	| CreateImageElement
 	| CreateTextElement
-	| CreateStickerElement;
+	| CreateStickerElement
+	| CreateFilterElement;
 
 // ---- Drag State ----
 

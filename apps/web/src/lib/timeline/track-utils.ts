@@ -6,6 +6,7 @@ import type {
 	AudioTrack,
 	StickerTrack,
 	TextTrack,
+	FilterTrack,
 	TimelineElement,
 } from "@/types/timeline";
 import {
@@ -23,7 +24,7 @@ export function canTracktHaveAudio(
 
 export function canTrackBeHidden(
 	track: TimelineTrack,
-): track is VideoTrack | TextTrack | StickerTrack {
+): track is VideoTrack | TextTrack | StickerTrack | FilterTrack {
 	return track.type !== "audio";
 }
 
@@ -87,7 +88,9 @@ export function buildEmptyTrack({
 					? "Audio track"
 					: type === "sticker"
 						? "Sticker track"
-						: "Track");
+						: type === "filter"
+							? "Filter track"
+							: "Track");
 
 	switch (type) {
 		case "video":
@@ -123,6 +126,14 @@ export function buildEmptyTrack({
 				type: "audio",
 				elements: [],
 				muted: false,
+			};
+		case "filter":
+			return {
+				id,
+				name: trackName,
+				type: "filter",
+				elements: [],
+				hidden: false,
 			};
 		default:
 			throw new Error(`Unsupported track type: ${type}`);
@@ -216,6 +227,7 @@ export function canElementGoOnTrack({
 	if (elementType === "text") return trackType === "text";
 	if (elementType === "audio") return trackType === "audio";
 	if (elementType === "sticker") return trackType === "sticker";
+	if (elementType === "filter") return trackType === "filter";
 	if (elementType === "video" || elementType === "image") {
 		return trackType === "video";
 	}
@@ -267,6 +279,42 @@ export function getEarliestMainTrackElement({
 	return elements.reduce((earliest, element) =>
 		element.startTime < earliest.startTime ? element : earliest,
 	);
+}
+
+export function ensureFilterTrack({
+	tracks,
+}: {
+	tracks: TimelineTrack[];
+}): { tracks: TimelineTrack[]; filterTrackId: string } {
+	const existing = tracks.find((t) => t.type === "filter");
+	if (existing) {
+		return { tracks, filterTrackId: existing.id };
+	}
+
+	const filterTrack: FilterTrack = {
+		id: generateUUID(),
+		name: "Filter track",
+		type: "filter",
+		elements: [],
+		hidden: false,
+	};
+
+	// Insert filter track just before the main track (or at the end)
+	const mainTrackIndex = tracks.findIndex((track) => isMainTrack(track));
+	const newTracks = [...tracks];
+	if (mainTrackIndex >= 0) {
+		newTracks.splice(mainTrackIndex, 0, filterTrack);
+	} else {
+		// Insert before audio tracks, or at the end
+		const firstAudioIndex = newTracks.findIndex((t) => t.type === "audio");
+		if (firstAudioIndex >= 0) {
+			newTracks.splice(firstAudioIndex, 0, filterTrack);
+		} else {
+			newTracks.push(filterTrack);
+		}
+	}
+
+	return { tracks: newTracks, filterTrackId: filterTrack.id };
 }
 
 export function enforceMainTrackStart({

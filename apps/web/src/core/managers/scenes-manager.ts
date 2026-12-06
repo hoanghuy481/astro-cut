@@ -8,7 +8,10 @@ import {
 	findCurrentScene,
 } from "@/lib/scenes";
 import { getFrameTime, isBookmarkAtTime } from "@/lib/timeline/bookmarks";
-import { ensureMainTrack } from "@/lib/timeline/track-utils";
+import {
+	ensureMainTrack,
+	ensureFilterTrack,
+} from "@/lib/timeline/track-utils";
 import {
 	CreateSceneCommand,
 	DeleteSceneCommand,
@@ -298,7 +301,9 @@ export class ScenesManager {
 
 		for (const scene of scenes) {
 			const existingTracks = scene.tracks ?? [];
-			const updatedTracks = ensureMainTrack({ tracks: existingTracks });
+			let updatedTracks = ensureMainTrack({ tracks: existingTracks });
+				const filterResult = ensureFilterTrack({ tracks: updatedTracks });
+				updatedTracks = filterResult.tracks;
 			if (updatedTracks !== existingTracks) {
 				hasAddedMainTrack = true;
 				ensuredScenes.push({

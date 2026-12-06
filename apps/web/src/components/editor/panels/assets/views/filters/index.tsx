@@ -11,115 +11,188 @@ import {
 	type FilterPreset,
 } from "@/lib/filters/filter-definitions";
 import { scaleFilterIntensity } from "@/lib/filters/filter-intensity";
-import type { VideoElement, ImageElement } from "@/types/timeline";
+import type { FilterElement } from "@/types/timeline";
+import { isFilterElement } from "@/lib/timeline/element-utils";
+import { ensureFilterTrack } from "@/lib/timeline/track-utils";
+import { buildFilterElement } from "@/lib/timeline/element-utils";
 
 const SAMPLE_IMAGE = "/image/sample-image.jpeg";
-
-function isVideoOrImage(
-	element: unknown,
-): element is VideoElement | ImageElement {
-	const e = element as { type?: string } | undefined;
-	return e?.type === "video" || e?.type === "image";
-}
+const DEFAULT_FILTER_DURATION = 2;
 
 export function FiltersView() {
 	const { t } = useTranslation();
 	const editor = useEditor();
 
+	// Ensure filter track exists when filters panel is opened
+	useEffect(() => {
+		const tracks = editor.timeline.getTracks();
+		const hasFilterTrack = tracks.some((tr) => tr.type === "filter");
+		if (!hasFilterTrack) {
+			const result = ensureFilterTrack({ tracks });
+			editor.timeline.updateTracks(result.tracks);
+		}
+	}, [editor]);
+
+	const tracks = editor.timeline.getTracks();
+	const filterTrack = tracks.find((tr) => tr.type === "filter");
+
+	// Find selected filter element on the filter track
 	const selectedRefs = editor.selection.getSelectedElements();
+	let selectedFilterElement: FilterElement | undefined;
+	let selectedFilterTrackId: string | undefined;
 
-	if (selectedRefs.length === 0) {
-		return (
-			<div className="text-muted-foreground p-4 text-sm">
-				{t("Select a video or image on the timeline to apply filters.")}
-			</div>
-		);
-	}
-
-	const resolved = editor.timeline.getElementsWithTracks({
-		elements: selectedRefs,
-	});
-	const firstResolved = resolved[0];
-	const selectedElement = firstResolved?.element;
-	const selectedTrackId = firstResolved?.track?.id;
-
-	if (
-		!selectedElement ||
-		!isVideoOrImage(selectedElement) ||
-		!selectedTrackId
-	) {
-		return (
-			<div className="text-muted-foreground p-4 text-sm">
-				{t("Select a video or image on the timeline to apply filters.")}
-			</div>
-		);
+	if (filterTrack) {
+		for (const ref of selectedRefs) {
+			if (ref.trackId === filterTrack.id) {
+				const element = filterTrack.elements.find(
+					(el) => el.id === ref.elementId,
+				);
+				if (element && isFilterElement(element)) {
+					selectedFilterElement = element;
+					selectedFilterTrackId = filterTrack.id;
+					break;
+				}
+			}
+		}
 	}
 
 	return (
 		<FilterContent
-			element={selectedElement}
-			trackId={selectedTrackId}
 			editor={editor}
 			t={t}
+			filterTrack={filterTrack}
+			selectedFilterElement={selectedFilterElement}
+			selectedFilterTrackId={selectedFilterTrackId}
 		/>
 	);
 }
 
 function FilterContent({
-	element,
-	trackId,
 	editor,
 	t,
+	filterTrack,
+	selectedFilterElement,
+	selectedFilterTrackId,
 }: {
-	element: VideoElement | ImageElement;
-	trackId: string;
 	editor: ReturnType<typeof useEditor>;
 	t: (key: string) => string;
+	filterTrack: ReturnType<typeof editor.timeline.getTracks>[number] | undefined;
+	selectedFilterElement: FilterElement | undefined;
+	selectedFilterTrackId: string | undefined;
 }) {
 	const [activeCategory, setActiveCategory] = useState<FilterCategory>(
 		FILTER_CATEGORIES[0].key,
 	);
-	const activeFilterId = element.activeFilterId;
-	const filterIntensity = element.filterIntensity ?? 1;
 
 	const filters = FILTER_PRESETS.filter((f) => f.category === activeCategory);
+	const activeFilterId = selectedFilterElement?.filterId;
+	const filterIntensity = selectedFilterElement?.intensity ?? 1;
+
+	const ensureTrack = useCallback((): string => {
+		if (filterTrack) return filterTrack.id;
+		const tracks = editor.timeline.getTracks();
+		const result = ensureFilterTrack({ tracks });
+		editor.timeline.updateTracks(result.tracks);
+		return result.filterTrackId;
+	}, [editor, filterTrack]);
 
 	const handleSelectFilter = useCallback(
 		(filter: FilterPreset) => {
-			const newFilterId = activeFilterId === filter.id ? undefined : filter.id;
+			const currentTime = editor.playback.getCurrentTime();
 
-			editor.timeline.updateElements({
-				updates: [
-					{
-						trackId,
-						elementId: element.id,
-						updates: {
-							activeFilterId: newFilterId,
-							filterIntensity: newFilterId ? filterIntensity : undefined,
+			// If this filter is already selected, deselect (remove the clip)
+			if (
+				selectedFilterElement &&
+				selectedFilterTrackId &&
+				selectedFilterElement.filterId === filter.id
+			) {
+				editor.timeline.deleteElements({
+					elements: [
+						{
+							trackId: selectedFilterTrackId,
+							elementId: selectedFilterElement.id,
 						},
-					},
-				],
-				pushHistory: true,
+					],
+				});
+				return;
+			}
+
+			// If there's an existing selected filter on the filter track,
+			// update its filterId instead of creating a new one
+			if (
+				selectedFilterElement &&
+				selectedFilterTrackId
+			) {
+				editor.timeline.updateElements({
+					updates: [
+						{
+							trackId: selectedFilterTrackId,
+							elementId: selectedFilterElement.id,
+							updates: { filterId: filter.id, name: filter.name },
+						},
+					],
+				});
+				return;
+			}
+
+			// Create a new filter element at playhead position
+			const trackId = ensureTrack();
+			const totalDuration = editor.timeline.getTotalDuration();
+			const remainingTime = Math.max(0, totalDuration - currentTime);
+			const duration = Math.min(
+				DEFAULT_FILTER_DURATION,
+				remainingTime || DEFAULT_FILTER_DURATION,
+			);
+
+			const element = buildFilterElement({
+				filterId: filter.id,
+				name: filter.name,
+				duration,
+				startTime: currentTime,
+				intensity: 1,
+			});
+
+			editor.timeline.insertElement({
+				element,
+				placement: { mode: "explicit", trackId },
 			});
 		},
-		[editor, trackId, element.id, activeFilterId, filterIntensity],
+		[
+			editor,
+			selectedFilterElement,
+			selectedFilterTrackId,
+			ensureTrack,
+		],
 	);
+
+	const handleClearFilter = useCallback(() => {
+		if (selectedFilterElement && selectedFilterTrackId) {
+			editor.timeline.deleteElements({
+				elements: [
+					{
+						trackId: selectedFilterTrackId,
+						elementId: selectedFilterElement.id,
+					},
+				],
+			});
+		}
+	}, [editor, selectedFilterElement, selectedFilterTrackId]);
 
 	const handleIntensityChange = useCallback(
 		([value]: number[]) => {
+			if (!selectedFilterElement || !selectedFilterTrackId) return;
 			const intensity = value / 100;
 			editor.timeline.updateElements({
 				updates: [
 					{
-						trackId,
-						elementId: element.id,
-						updates: { filterIntensity: intensity },
+						trackId: selectedFilterTrackId,
+						elementId: selectedFilterElement.id,
+						updates: { intensity },
 					},
 				],
-				pushHistory: true,
 			});
 		},
-		[editor, trackId, element.id],
+		[editor, selectedFilterElement, selectedFilterTrackId],
 	);
 
 	const baseCss = activeFilterId
@@ -154,42 +227,18 @@ function FilterContent({
 			{/* Filter grid */}
 			<div className="flex-1 overflow-y-auto px-4 pb-2">
 				<div className="grid grid-cols-4 gap-2">
-					{/* "None" / no filter option */}
+					{/* "None" / remove filter option */}
 					<button
 						type="button"
-						onClick={() =>
-							editor.timeline.updateElements({
-								updates: [
-									{
-										trackId,
-										elementId: element.id,
-										updates: {
-											activeFilterId: undefined,
-											filterIntensity: undefined,
-										},
-									},
-								],
-								pushHistory: true,
-							})
-						}
+						onClick={handleClearFilter}
 						className={`flex flex-col items-center gap-1 rounded-sm p-1 transition-colors ${
-							!activeFilterId ? "ring-2 ring-primary" : "hover:bg-accent/50"
+							!activeFilterId
+								? "ring-2 ring-primary"
+								: "hover:bg-accent/50"
 						}`}
 						onKeyDown={(event) => {
 							if (event.key === "Enter" || event.key === " ") {
-								editor.timeline.updateElements({
-									updates: [
-										{
-											trackId,
-											elementId: element.id,
-											updates: {
-												activeFilterId: undefined,
-												filterIntensity: undefined,
-											},
-										},
-									],
-									pushHistory: true,
-								});
+								handleClearFilter();
 							}
 						}}
 					>
@@ -234,8 +283,8 @@ function FilterContent({
 				</div>
 			</div>
 
-			{/* Intensity slider — shown when a filter is active */}
-			{activeFilterId && (
+			{/* Intensity slider — shown when a filter clip is selected */}
+			{activeFilterId && selectedFilterElement && (
 				<div className="px-4 pb-3 pt-1 border-t">
 					<div className="flex items-center justify-between mb-1.5">
 						<span className="text-xs font-medium">{t("Intensity")}</span>

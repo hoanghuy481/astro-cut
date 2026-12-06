@@ -1,6 +1,8 @@
 import type { CanvasRenderer } from "../canvas-renderer";
 import { BaseNode } from "./base-node";
-import type { Transform } from "@/types/timeline";
+import type { Transform, FilterElement } from "@/types/timeline";
+import { FILTER_PRESETS } from "@/lib/filters/filter-definitions";
+import { scaleFilterIntensity } from "@/lib/filters/filter-intensity";
 
 const VISUAL_EPSILON = 1 / 1000;
 
@@ -13,7 +15,29 @@ export interface VisualNodeParams {
 	opacity: number;
 	playbackRate?: number;
 	reversed?: boolean;
-	filterCss?: string;
+	filterClips: FilterElement[];
+}
+
+function getActiveFilterCss({
+	filterClips,
+	time,
+}: {
+	filterClips: FilterElement[];
+	time: number;
+}): string | undefined {
+	for (const clip of filterClips) {
+		const clipEnd = clip.startTime + clip.duration;
+		if (time >= clip.startTime && time < clipEnd) {
+			const preset = FILTER_PRESETS.find((f) => f.id === clip.filterId);
+			if (!preset) continue;
+			if (clip.intensity >= 1) return preset.cssFilter;
+			return scaleFilterIntensity({
+				css: preset.cssFilter,
+				intensity: clip.intensity,
+			});
+		}
+	}
+	return undefined;
 }
 
 export abstract class VisualNode<
@@ -37,18 +61,31 @@ export abstract class VisualNode<
 		);
 	}
 
+	protected getActiveFilterCss({
+		time,
+	}: {
+		time: number;
+	}): string | undefined {
+		return getActiveFilterCss({
+			filterClips: this.params.filterClips,
+			time,
+		});
+	}
+
 	protected renderVisual({
 		renderer,
 		source,
 		sourceWidth,
 		sourceHeight,
 		transformOverride,
+		time,
 	}: {
 		renderer: CanvasRenderer;
 		source: CanvasImageSource;
 		sourceWidth: number;
 		sourceHeight: number;
 		transformOverride?: Transform;
+		time: number;
 	}): void {
 		renderer.context.save();
 
@@ -65,8 +102,12 @@ export abstract class VisualNode<
 
 		renderer.context.globalAlpha = opacity;
 
-		if (this.params.filterCss) {
-			renderer.context.filter = this.params.filterCss;
+		const activeFilter = getActiveFilterCss({
+			filterClips: this.params.filterClips,
+			time,
+		});
+		if (activeFilter) {
+			renderer.context.filter = activeFilter;
 		}
 
 		const centerX = x + scaledWidth / 2;
