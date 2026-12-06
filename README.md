@@ -114,15 +114,49 @@ Areas currently under active refactor:
 
 ## Docker Deployment
 
-Run the full application with Docker:
+Docker Compose runs the web app, PostgreSQL, Redis, and the Redis REST
+compatibility service. PostgreSQL migrations run automatically before the web
+app starts.
+
+1. Copy the deployment environment file and generate URL-safe secrets:
+
+   ```bash
+   cp .env.example .env
+   openssl rand -hex 24
+   openssl rand -hex 32
+   openssl rand -hex 32
+   ```
+
+   Set the generated values as `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET`, and
+   `UPSTASH_REDIS_REST_TOKEN`, respectively. For a public deployment, also set
+   `NEXT_PUBLIC_SITE_URL` to the final HTTPS URL before building.
+
+2. Build and start the services:
+
+   ```bash
+   docker compose up --build -d
+   docker compose ps
+   ```
+
+   The app listens on port `3000`; set `APP_PORT` in `.env` to change the host
+   port. Open `http://localhost:3000` for a local deployment.
+
+For hosting on a VPS, put the app behind a reverse proxy that terminates HTTPS
+and forwards requests to port `3000`. Set `NEXT_PUBLIC_SITE_URL` to that HTTPS
+origin and rebuild with `docker compose up --build -d`. Do not expose the
+PostgreSQL or Redis ports publicly. Back up the `postgres_data` and `redis_data`
+Docker volumes regularly. Optional Freesound and Cloudflare R2 integrations can
+be configured with the matching variables in `.env`.
+
+To follow logs or stop the deployment:
 
 ```bash
-docker compose up --build
+docker compose logs -f web
+docker compose down
 ```
 
-Open `http://localhost:3000`.
-
-This starts Redis and the web app. To enable authentication, uncomment the PostgreSQL service and related env vars in `docker-compose.yaml`.
+`docker compose down` preserves the database and Redis volumes. To delete
+persistent data as well, run `docker compose down -v`.
 
 ## Deploy
 
@@ -135,4 +169,5 @@ Released under the [MIT License](LICENSE).
 <p align="right">
   <sub><sup>NOTE: fork from opencut (#fca99d6126c31fbb18ed9f1034cee6f940b040e8)</sup></sub>
 </p>
+# astro-cut
 # astro-cut
