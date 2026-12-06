@@ -6,53 +6,53 @@ export async function ComparisonJsonLd({ locale }: { locale: string }) {
 
 	const faqItems = [
 		{
-			question: t("Is Cutia a good alternative to CapCut?"),
+			question: t("Is AstroCut a good alternative to CapCut?"),
 			answer: t(
-				"Yes. Cutia is designed as a free, open-source, privacy-first alternative to CapCut. It offers AI-native editing, multi-track timeline, MP4/WebM export, and runs entirely in your browser — no account, no uploads, no watermarks.",
+				"Yes. AstroCut is designed as a free, open-source, privacy-first alternative to CapCut. It offers AI-native editing, multi-track timeline, MP4/WebM export, and runs entirely in your browser — no account, no uploads, no watermarks.",
 			),
 		},
 		{
-			question: t("Does Cutia have the same features as CapCut?"),
+			question: t("Does AstroCut have the same features as CapCut?"),
 			answer: t(
-				"Cutia covers the core editing features most creators need: multi-track timeline, text and sticker overlays, AI image generation, audio transcription, and caption generation. CapCut offers additional advanced features like effects templates and more export formats, but Cutia is rapidly growing as an open-source project.",
+				"AstroCut covers the core editing features most creators need: multi-track timeline, text and sticker overlays, AI image generation, audio transcription, and caption generation. CapCut offers additional advanced features like effects templates and more export formats, but AstroCut is rapidly growing as an open-source project.",
 			),
 		},
 		{
-			question: t("Is Cutia really free with no watermarks?"),
+			question: t("Is AstroCut really free with no watermarks?"),
 			answer: t(
-				"Yes. Cutia is 100% free with no premium tiers, no subscriptions, and no watermarks on exported videos. It is open-source software that you can use without any restrictions.",
+				"Yes. AstroCut is 100% free with no premium tiers, no subscriptions, and no watermarks on exported videos. It is open-source software that you can use without any restrictions.",
 			),
 		},
 		{
 			question: t("Does CapCut upload my videos to servers?"),
 			answer: t(
-				"Yes. CapCut requires uploading your media files to remote servers for processing and storage. Cutia takes the opposite approach — all media processing happens locally in your browser and your files never leave your device.",
+				"Yes. CapCut requires uploading your media files to remote servers for processing and storage. AstroCut takes the opposite approach — all media processing happens locally in your browser and your files never leave your device.",
 			),
 		},
 		{
-			question: t("Can I use Cutia without creating an account?"),
+			question: t("Can I use AstroCut without creating an account?"),
 			answer: t(
-				"Yes. Cutia requires no sign-up or login. Just open the website and start editing immediately. Your projects are saved locally in your browser.",
+				"Yes. AstroCut requires no sign-up or login. Just open the website and start editing immediately. Your projects are saved locally in your browser.",
 			),
 		},
 		{
-			question: t("Is Cutia open source?"),
+			question: t("Is AstroCut open source?"),
 			answer: t(
-				"Yes. Cutia is fully open source and available on GitHub. You can inspect the code, contribute, fork it, or self-host it on your own server.",
+				"Yes. AstroCut is fully open source and available on GitHub. You can inspect the code, contribute, fork it, or self-host it on your own server.",
 			),
 		},
 		{
 			question: t(
-				"What AI features does Cutia offer compared to CapCut?",
+				"What AI features does AstroCut offer compared to CapCut?",
 			),
 			answer: t(
-				"Cutia is AI-native with a built-in AI agent that can edit videos from natural language prompts, AI image generation for creating visuals, and audio transcription for automatic caption generation. These features are integrated into the core editing workflow.",
+				"AstroCut is AI-native with a built-in AI agent that can edit videos from natural language prompts, AI image generation for creating visuals, and audio transcription for automatic caption generation. These features are integrated into the core editing workflow.",
 			),
 		},
 		{
-			question: t("Can I use Cutia on a Chromebook?"),
+			question: t("Can I use AstroCut on a Chromebook?"),
 			answer: t(
-				"Yes. Cutia runs entirely in your browser and works on any platform including Chromebooks, shared computers, and tablets — no installation or plugins required.",
+				"Yes. AstroCut runs entirely in your browser and works on any platform including Chromebooks, shared computers, and tablets — no installation or plugins required.",
 			),
 		},
 	];
@@ -60,18 +60,18 @@ export async function ComparisonJsonLd({ locale }: { locale: string }) {
 	const articleSchema = {
 		"@context": "https://schema.org",
 		"@type": "Article",
-		headline: "Why Not CapCut? Cutia vs CapCut — Side-by-Side Comparison",
+		headline: "Why Not CapCut? AstroCut vs CapCut — Side-by-Side Comparison",
 		description:
-			"Compare Cutia and CapCut side by side. Cutia is a free, open-source, privacy-first browser video editor — no uploads, no account, no watermarks.",
+			"Compare AstroCut and CapCut side by side. AstroCut is a free, open-source, privacy-first browser video editor — no uploads, no account, no watermarks.",
 		url: `${SITE_URL}/why-not-capcut`,
 		author: {
 			"@type": "Organization",
-			name: "Cutia",
+			name: "AstroCut",
 			url: SITE_URL,
 		},
 		publisher: {
 			"@type": "Organization",
-			name: "Cutia",
+			name: "AstroCut",
 			url: SITE_URL,
 			logo: {
 				"@type": "ImageObject",
@@ -99,16 +99,16 @@ export async function ComparisonJsonLd({ locale }: { locale: string }) {
 	const comparisonSchema = {
 		"@context": "https://schema.org",
 		"@type": "ItemList",
-		name: "Cutia vs CapCut Comparison",
+		name: "AstroCut vs CapCut Comparison",
 		description:
-			"Side-by-side feature comparison between Cutia and CapCut video editors",
+			"Side-by-side feature comparison between AstroCut and CapCut video editors",
 		itemListElement: [
 			{
 				"@type": "ListItem",
 				position: 1,
 				item: {
 					"@type": "SoftwareApplication",
-					name: "Cutia",
+					name: "AstroCut",
 					applicationCategory: "MultimediaApplication",
 					operatingSystem: "Any (Browser-based)",
 					offers: {

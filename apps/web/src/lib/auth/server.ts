@@ -47,12 +47,12 @@ function createAuth() {
 			},
 		},
 		baseURL: webEnv.NEXT_PUBLIC_SITE_URL,
-		appName: "Cutia",
+		appName: "AstroCut",
 		trustedOrigins: [webEnv.NEXT_PUBLIC_SITE_URL],
 	});
 }
 
-let authInstance: ReturnType<typeof betterAuth> | null = null;
+let authInstance: ReturnType<typeof createAuth> | null = null;
 
 export function getAuth() {
 	if (!authInstance) {

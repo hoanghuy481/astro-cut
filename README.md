@@ -1,4 +1,4 @@
-# Cutia
+# AstroCut
 
 <p>
   Privacy-first, open-source video editing.<br />
@@ -12,17 +12,17 @@
 
 ## At a Glance
 
-Cutia is designed for creators who want a clean editing workflow without subscriptions, tracking, or watermark traps.
+AstroCut is designed for creators who want a clean editing workflow without subscriptions, tracking, or watermark traps.
 
 - Local-first editing mindset
 - Timeline-based multi-track workflow
 - Real-time preview while editing
 - Open-source and contribution-friendly
 
-## Why Cutia Exists
+## Why AstroCut Exists
 
 Most lightweight editors are either too limited or progressively locked behind paywalls.  
-Cutia focuses on a simple idea: powerful basics should stay accessible.
+AstroCut focuses on a simple idea: powerful basics should stay accessible.
 
 ## What You Can Do
 
@@ -138,8 +138,32 @@ app starts.
    docker compose ps
    ```
 
-   The app listens on port `3000`; set `APP_PORT` in `.env` to change the host
-   port. Open `http://localhost:3000` for a local deployment.
+   The app listens on `127.0.0.1:3000`; set `APP_PORT` in `.env` to change
+   the host port. Open `http://localhost:3000` for a local deployment.
+
+### Mac mini and Cloudflare Quick Tunnel
+
+With Docker Desktop running on the Mac, point an existing Cloudflare Tunnel at
+`http://localhost:3000`. If no tunnel is running, install `cloudflared` and
+start a temporary Quick Tunnel:
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Keep that process running and open the HTTPS URL it prints. The URL changes
+when the tunnel is recreated, is publicly accessible to anyone who has it, and
+is intended for testing, not stable production hosting. The Docker web port
+is bound only to loopback; PostgreSQL and Redis are not published to the host.
+Make sure Docker Desktop starts after reboot and configure a persistent named
+tunnel and a domain when stable hosting is needed.
+
+`NEXT_PUBLIC_SITE_URL` is compiled into the browser bundle and used for
+authentication's base URL and trusted origin. For a public URL, set it in
+`.env` to that exact HTTPS origin and rebuild with
+`docker compose up --build -d`. A Quick Tunnel URL changes on restart, so it
+must be updated and rebuilt each time; authentication on localhost may then
+no longer work. Use a named tunnel and stable domain for reliable login.
 
 For hosting on a VPS, put the app behind a reverse proxy that terminates HTTPS
 and forwards requests to port `3000`. Set `NEXT_PUBLIC_SITE_URL` to that HTTPS
@@ -152,6 +176,7 @@ To follow logs or stop the deployment:
 
 ```bash
 docker compose logs -f web
+docker compose restart web
 docker compose down
 ```
 

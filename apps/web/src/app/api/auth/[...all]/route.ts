@@ -1,8 +1,8 @@
-import { auth, isAuthEnabled } from "@/lib/auth/server";
+import { getAuth, isAuthEnabled } from "@/lib/auth/server";
 import { NextResponse } from "next/server";
 import { toNextJsHandler } from "better-auth/next-js";
 
-const authHandlers = isAuthEnabled() ? toNextJsHandler(auth) : null;
+const authHandlers = isAuthEnabled() ? toNextJsHandler(getAuth()) : null;
 
 function buildAuthDisabledResponse() {
 	return NextResponse.json(

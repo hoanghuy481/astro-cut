@@ -3,9 +3,14 @@ WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@10.33.3 --activate
 
-COPY . .
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY apps/web/package.json ./apps/web/package.json
+COPY packages/env/package.json ./packages/env/package.json
+COPY packages/ui/package.json ./packages/ui/package.json
 
 RUN pnpm install --frozen-lockfile
+
+COPY . .
 
 # Env validation runs at build time; provide placeholders for required vars
 ARG NODE_ENV=production

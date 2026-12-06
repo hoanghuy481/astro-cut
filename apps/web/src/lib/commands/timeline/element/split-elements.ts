@@ -59,16 +59,17 @@ export class SplitElementsCommand extends Command {
 					const relativeTime = this.splitTime - element.startTime;
 					const leftVisibleDuration = relativeTime;
 					const rightVisibleDuration = element.duration - relativeTime;
+					const leftElement = {
+						...element,
+						duration: leftVisibleDuration,
+						...("trimEnd" in element
+							? { trimEnd: element.trimEnd + rightVisibleDuration }
+							: {}),
+						name: `${element.name} (left)`,
+					};
 
 					if (this.retainSide === "left") {
-						return [
-							{
-								...element,
-								duration: leftVisibleDuration,
-								trimEnd: element.trimEnd + rightVisibleDuration,
-								name: `${element.name} (left)`,
-							},
-						];
+						return [leftElement];
 					}
 
 					if (this.retainSide === "right") {
@@ -77,16 +78,17 @@ export class SplitElementsCommand extends Command {
 							trackId: track.id,
 							elementId: newId,
 						});
-						return [
-							{
-								...element,
-								id: newId,
-								startTime: this.splitTime,
-								duration: rightVisibleDuration,
-								trimStart: element.trimStart + leftVisibleDuration,
-								name: `${element.name} (right)`,
-							},
-						];
+						const rightElement = {
+							...element,
+							id: newId,
+							startTime: this.splitTime,
+							duration: rightVisibleDuration,
+							...("trimStart" in element
+								? { trimStart: element.trimStart + leftVisibleDuration }
+								: {}),
+							name: `${element.name} (right)`,
+						};
+						return [rightElement];
 					}
 
 					// "both" - split into two pieces
@@ -96,22 +98,18 @@ export class SplitElementsCommand extends Command {
 						elementId: secondElementId,
 					});
 
-					return [
-						{
-							...element,
-							duration: leftVisibleDuration,
-							trimEnd: element.trimEnd + rightVisibleDuration,
-							name: `${element.name} (left)`,
-						},
-						{
-							...element,
-							id: secondElementId,
-							startTime: this.splitTime,
-							duration: rightVisibleDuration,
-							trimStart: element.trimStart + leftVisibleDuration,
-							name: `${element.name} (right)`,
-						},
-					];
+					const rightElement = {
+						...element,
+						id: secondElementId,
+						startTime: this.splitTime,
+						duration: rightVisibleDuration,
+						...("trimStart" in element
+							? { trimStart: element.trimStart + leftVisibleDuration }
+							: {}),
+						name: `${element.name} (right)`,
+					};
+
+					return [leftElement, rightElement];
 				}),
 			} as typeof track;
 		});
@@ -119,7 +117,9 @@ export class SplitElementsCommand extends Command {
 		editor.timeline.updateTracks(updatedTracks);
 
 		if (this.rightSideElements.length > 0) {
-			editor.selection.setSelectedElements({ elements: this.rightSideElements });
+			editor.selection.setSelectedElements({
+				elements: this.rightSideElements,
+			});
 		}
 	}
 
@@ -127,7 +127,9 @@ export class SplitElementsCommand extends Command {
 		if (this.savedState) {
 			const editor = EditorCore.getInstance();
 			editor.timeline.updateTracks(this.savedState);
-			editor.selection.setSelectedElements({ elements: this.previousSelection });
+			editor.selection.setSelectedElements({
+				elements: this.previousSelection,
+			});
 		}
 	}
 }

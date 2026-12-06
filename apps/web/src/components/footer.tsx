@@ -24,12 +24,12 @@ export function Footer() {
 					<Link href="/" className="flex items-center gap-2">
 						<Image
 							src={DEFAULT_LOGO_URL}
-							alt="Cutia"
+							alt="AstroCut"
 							width={20}
 							height={20}
 							className="dark:invert"
 						/>
-						<span className="text-sm font-semibold">Cutia</span>
+						<span className="text-sm font-semibold">AstroCut</span>
 					</Link>
 					<nav className="flex items-center gap-4">
 						{footerLinks.map((link) => (
@@ -63,7 +63,7 @@ export function Footer() {
 						<FaGithub className="size-4" />
 					</a>
 					<span className="text-muted-foreground ml-2 text-xs">
-						© {new Date().getFullYear()} Cutia
+						© {new Date().getFullYear()} AstroCut
 					</span>
 				</div>
 			</div>

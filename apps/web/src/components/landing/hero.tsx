@@ -1,10 +1,10 @@
 "use client";
 
 import { Button } from "../ui/button";
-import { ArrowRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/lib/navigation";
-import { DEFAULT_LOGO_URL, SOCIAL_LINKS } from "@/constants/site-constants";
+import { DEFAULT_LOGO_URL } from "@/constants/site-constants";
 import { motion } from "motion/react";
 import { useTranslation } from "@i18next-toolkit/nextjs-approuter";
 
@@ -95,7 +95,7 @@ export function Hero() {
 				>
 					<Image
 						src={DEFAULT_LOGO_URL}
-						alt="Cutia"
+						alt="AstroCut"
 						width={20}
 						height={20}
 						className="dark:invert"
@@ -149,21 +149,6 @@ export function Hero() {
 							{t('Start editing')}
 						</Button>
 					</Link>
-					<a
-						href={SOCIAL_LINKS.github}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						<Button
-							variant="outline"
-							type="button"
-							size="lg"
-							className="h-12 px-8 text-base"
-						>
-							{t('View on GitHub')}
-							<ArrowRight className="size-4" />
-						</Button>
-					</a>
 				</motion.div>
 			</div>
 

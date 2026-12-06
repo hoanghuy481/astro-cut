@@ -32,8 +32,9 @@ export const getTimelineStateTool: AgentTool = {
 				name: element.name,
 				startTime: element.startTime,
 				duration: element.duration,
-				trimStart: element.trimStart,
-				trimEnd: element.trimEnd,
+				...("trimStart" in element
+					? { trimStart: element.trimStart, trimEnd: element.trimEnd }
+					: {}),
 				...("content" in element ? { content: element.content } : {}),
 				...("mediaId" in element ? { mediaId: element.mediaId } : {}),
 			})),

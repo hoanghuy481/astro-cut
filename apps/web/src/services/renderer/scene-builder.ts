@@ -231,6 +231,7 @@ export function buildScene(params: BuildSceneParams) {
 						transform: element.transform,
 						opacity: element.opacity,
 						color: element.color,
+						filterClips,
 					}),
 				);
 			}

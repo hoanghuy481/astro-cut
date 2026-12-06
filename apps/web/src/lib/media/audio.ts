@@ -94,51 +94,50 @@ export async function collectAudioElements({
 				"muted" in element ? (element.muted ?? false) : false;
 			const muted = isTrackMuted || isElementMuted;
 
-		if (element.type === "audio") {
-			const volume = element.volume ?? 1;
-			pendingElements.push(
-				resolveAudioBufferForElement({
-					element,
-					mediaMap,
-					audioContext,
-				}).then((audioBuffer) => {
-					if (!audioBuffer) return null;
-					return {
-						buffer: audioBuffer,
-						startTime: element.startTime,
-						duration: element.duration,
-						trimStart: element.trimStart,
-						trimEnd: element.trimEnd,
-						volume,
-						muted,
-					};
-				}),
-			);
-		}
+			if (element.type === "audio") {
+				const volume = element.volume ?? 1;
+				pendingElements.push(
+					resolveAudioBufferForElement({
+						element,
+						mediaMap,
+						audioContext,
+					}).then((audioBuffer) => {
+						if (!audioBuffer) return null;
+						return {
+							buffer: audioBuffer,
+							startTime: element.startTime,
+							duration: element.duration,
+							trimStart: element.trimStart,
+							trimEnd: element.trimEnd,
+							volume,
+							muted,
+						};
+					}),
+				);
+			}
 
-		if (element.type === "video") {
-			const mediaAsset = mediaMap.get(element.mediaId);
-			if (!mediaAsset || !mediaSupportsAudio({ media: mediaAsset }))
-				continue;
+			if (element.type === "video") {
+				const mediaAsset = mediaMap.get(element.mediaId);
+				if (!mediaAsset || !mediaSupportsAudio({ media: mediaAsset })) continue;
 
-			pendingElements.push(
-				resolveVideoAudioBuffer({
-					file: mediaAsset.file,
-					audioContext,
-				}).then((audioBuffer) => {
-					if (!audioBuffer) return null;
-					return {
-						buffer: audioBuffer,
-						startTime: element.startTime,
-						duration: element.duration,
-						trimStart: element.trimStart,
-						trimEnd: element.trimEnd,
-						volume: 1,
-						muted,
-					};
-				}),
-			);
-		}
+				pendingElements.push(
+					resolveVideoAudioBuffer({
+						file: mediaAsset.file,
+						audioContext,
+					}).then((audioBuffer) => {
+						if (!audioBuffer) return null;
+						return {
+							buffer: audioBuffer,
+							startTime: element.startTime,
+							duration: element.duration,
+							trimStart: element.trimStart,
+							trimEnd: element.trimEnd,
+							volume: 1,
+							muted,
+						};
+					}),
+				);
+			}
 		}
 	}
 
@@ -309,17 +308,13 @@ function collectMediaAudioSource({
 		file: mediaAsset.file,
 		startTime: element.startTime,
 		duration: element.duration,
-		trimStart: element.trimStart,
-		trimEnd: element.trimEnd,
+		trimStart: "trimStart" in element ? element.trimStart : 0,
+		trimEnd: "trimEnd" in element ? element.trimEnd : 0,
 		playbackRate: getElementPlaybackRate({ element }),
 	};
 }
 
-function getElementVolume({
-	element,
-}: {
-	element: TimelineElement;
-}): number {
+function getElementVolume({ element }: { element: TimelineElement }): number {
 	if ("volume" in element && typeof element.volume === "number") {
 		return element.volume;
 	}
@@ -341,8 +336,8 @@ function collectMediaAudioClip({
 		file: mediaAsset.file,
 		startTime: element.startTime,
 		duration: element.duration,
-		trimStart: element.trimStart,
-		trimEnd: element.trimEnd,
+		trimStart: "trimStart" in element ? element.trimStart : 0,
+		trimEnd: "trimEnd" in element ? element.trimEnd : 0,
 		muted,
 		volume: getElementVolume({ element }),
 		playbackRate: getElementPlaybackRate({ element }),

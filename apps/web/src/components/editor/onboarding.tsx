@@ -30,13 +30,13 @@ export function Onboarding() {
 	const getStepTitle = () => {
 		switch (step) {
 			case 0:
-				return t('Welcome to Cutia Beta! 🎉');
+				return t('Welcome to AstroCut Beta! 🎉');
 			case 1:
 				return t('⚠️ This is a super early beta!');
 			case 2:
 				return t('🦋 Have fun testing!');
 			default:
-				return t('Cutia Onboarding');
+				return t('AstroCut Onboarding');
 		}
 	};
 
@@ -46,8 +46,8 @@ export function Onboarding() {
 				return (
 					<div className="space-y-5">
 						<div className="space-y-3">
-						<Title title={t('Welcome to Cutia Beta! 🎉')} />
-						<Description description={t("You're among the first to try Cutia - the fully open source CapCut alternative.")} />
+						<Title title={t('Welcome to AstroCut Beta! 🎉')} />
+						<Description description={t("You're among the first to try AstroCut - the fully open source CapCut alternative.")} />
 						</div>
 						<NextButton onClick={handleNext}>{t('Next')}</NextButton>
 					</div>
@@ -70,7 +70,7 @@ export function Onboarding() {
 						<div className="space-y-3">
 							<Title title={getStepTitle()} />
 							<Description
-								description={t('Join our [Discord]({{url}}), chat with cool people and share feedback to help make Cutia the best editor ever.', { url: SOCIAL_LINKS.discord })}
+								description={t('Join our [Discord]({{url}}), chat with cool people and share feedback to help make AstroCut the best editor ever.', { url: SOCIAL_LINKS.discord })}
 							/>
 						</div>
 						<NextButton onClick={handleClose}>{t('Finish')}</NextButton>
