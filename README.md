@@ -135,3 +135,4 @@ Released under the [MIT License](LICENSE).
 <p align="right">
   <sub><sup>NOTE: fork from opencut (#fca99d6126c31fbb18ed9f1034cee6f940b040e8)</sup></sub>
 </p>
+# astro-cut
